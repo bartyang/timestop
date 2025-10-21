@@ -1,10 +1,12 @@
 using System;
 using System.Windows.Input;
+using System.Windows.Forms;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GameTimerPro.Services;
 using GameTimerPro.Data;
 using GameTimerPro.Models;
+using GameTimerPro.Helpers;
 
 namespace GameTimerPro.ViewModels;
 
@@ -14,6 +16,7 @@ public partial class MainViewModel : ObservableObject
     private readonly NotificationManager? _notificationManager;
     private readonly SettingsRepository _settingsRepository;
     private readonly LockManager _lockManager;
+    private NotifyIcon? _notifyIcon;
 
     [ObservableProperty]
     private TimeSpan remainingTime;
@@ -45,6 +48,7 @@ public partial class MainViewModel : ObservableObject
         // 이벤트 구독
         _timerManager.TimeUpdated += OnTimeUpdated;
         _timerManager.MinutesRemainingAlert += OnMinutesAlert;
+        _timerManager.FinalAlert += OnFinalAlert;
         _timerManager.TimeExpired += OnTimeExpired;
         _lockManager.Unlocked += OnScreenUnlocked;
 
@@ -202,6 +206,40 @@ public partial class MainViewModel : ObservableObject
         IsTimerPaused = false;
         RemainingTime = TimeSpan.Zero;
         OnPropertyChanged(nameof(RemainingTimeText));
+
+        // 아이콘을 기본 상태로 복원
+        ResetIcon();
+    }
+
+    /// <summary>
+    /// 아이콘을 기본 상태로 복원
+    /// </summary>
+    private void ResetIcon()
+    {
+        try
+        {
+            var defaultIcon = IconHelper.CreateDefaultIcon();
+
+            if (_notifyIcon != null)
+            {
+                _notifyIcon.Icon = defaultIcon;
+                _notifyIcon.Text = "PC Timer Ver.0.8";
+            }
+
+            if (System.Windows.Application.Current.MainWindow != null)
+            {
+                var bitmapSource = IconHelper.ConvertIconToBitmapSource(defaultIcon);
+                System.Windows.Application.Current.MainWindow.Icon = bitmapSource;
+
+                // Title도 기본 상태로 복원
+                System.Windows.Application.Current.MainWindow.Title =
+                    "PC Timer Ver.0.8 - PC 사용 시간 관리";
+            }
+        }
+        catch
+        {
+            // 아이콘 복원 실패는 무시
+        }
     }
 
     // PauseTimer를 외부에서 호출 가능하도록 래퍼 추가
@@ -237,7 +275,52 @@ public partial class MainViewModel : ObservableObject
         {
             RemainingTime = remaining;
             OnPropertyChanged(nameof(RemainingTimeText));
+
+            // 아이콘 업데이트 (트레이 아이콘과 작업 표시줄 아이콘)
+            UpdateIcon(remaining);
         });
+    }
+
+    /// <summary>
+    /// NotifyIcon 참조 설정 (App.xaml.cs에서 호출)
+    /// </summary>
+    public void SetNotifyIcon(NotifyIcon notifyIcon)
+    {
+        _notifyIcon = notifyIcon;
+    }
+
+    /// <summary>
+    /// 남은 시간에 따라 아이콘 업데이트
+    /// </summary>
+    private void UpdateIcon(TimeSpan remaining)
+    {
+        try
+        {
+            // 동적 아이콘 생성
+            var icon = IconHelper.CreateTimeIcon(remaining, IsTimerRunning);
+
+            // NotifyIcon 업데이트 (시스템 트레이)
+            if (_notifyIcon != null)
+            {
+                _notifyIcon.Icon = icon;
+                _notifyIcon.Text = $"PC Timer - 남은 시간: {remaining:hh\\:mm\\:ss}";
+            }
+
+            // MainWindow 아이콘 및 타이틀 업데이트 (작업 표시줄)
+            if (System.Windows.Application.Current.MainWindow != null)
+            {
+                var bitmapSource = IconHelper.ConvertIconToBitmapSource(icon);
+                System.Windows.Application.Current.MainWindow.Icon = bitmapSource;
+
+                // 작업 표시줄 마우스 오버 시 시간 표시를 위해 Title 업데이트
+                System.Windows.Application.Current.MainWindow.Title =
+                    $"PC Timer - 남은 시간: {remaining:hh\\:mm\\:ss}";
+            }
+        }
+        catch
+        {
+            // 아이콘 업데이트 실패는 무시
+        }
     }
 
     private void OnMinutesAlert(object? sender, int minutes)
@@ -254,6 +337,14 @@ public partial class MainViewModel : ObservableObject
                 _notificationManager?.Show10MinuteAlert();
             else if (minutes == Settings.CustomNotifyMinutes)
                 _notificationManager?.ShowCustomAlert(minutes);
+        });
+    }
+
+    private void OnFinalAlert(object? sender, EventArgs e)
+    {
+        System.Windows.Application.Current.Dispatcher.Invoke(() =>
+        {
+            _notificationManager?.ShowFinalAlert();
         });
     }
 

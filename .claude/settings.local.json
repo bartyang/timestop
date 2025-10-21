@@ -19,7 +19,10 @@
       "Bash(dotnet clean:*)",
       "Bash(git init:*)",
       "Bash(git remote add:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(Get-ChildItem -Recurse -Directory)",
+      "Bash(Select-Object FullName -First 20)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []

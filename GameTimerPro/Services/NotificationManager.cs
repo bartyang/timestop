@@ -21,10 +21,18 @@ public class NotificationManager
     /// 알림을 표시합니다.
     /// </summary>
     public void ShowNotification(string title, string message,
-        ToolTipIcon icon = ToolTipIcon.Info, bool playSound = false)
+        ToolTipIcon icon = ToolTipIcon.Info, bool playSound = false, int duration = 5000)
     {
-        _notifyIcon.ShowBalloonTip(5000, title, message, icon);
+        // NotifyIcon이 보이는지 확인
+        if (!_notifyIcon.Visible)
+        {
+            _notifyIcon.Visible = true;
+        }
 
+        // 풍선 알림 표시 (소리 설정과 무관하게 항상 표시)
+        _notifyIcon.ShowBalloonTip(duration, title, message, icon);
+
+        // 소리 재생 (설정에 따라)
         if (playSound && _soundEnabled)
         {
             PlayNotificationSound();
@@ -63,10 +71,11 @@ public class NotificationManager
     public void ShowFinalAlert()
     {
         ShowNotification(
-            "최종 경고",
-            "30초 후 화면이 잠깁니다!",
+            "⚠️ 최종 경고 ⚠️",
+            "30초 후 화면이 잠깁니다!\n모든 작업을 저장하세요!",
             ToolTipIcon.Error,
-            playSound: true
+            playSound: true,
+            duration: 10000  // 10초간 표시
         );
     }
 
@@ -124,10 +133,11 @@ public class NotificationManager
     public void ShowScreenLocked()
     {
         ShowNotification(
-            "화면 잠금",
-            "시간이 종료되어 화면이 잠겼습니다.",
+            "🔒 타이머 종료",
+            "설정한 시간이 종료되어 화면이 잠겼습니다.\n비밀번호를 입력하여 잠금을 해제하세요.",
             ToolTipIcon.Warning,
-            playSound: true
+            playSound: true,
+            duration: 8000  // 8초간 표시
         );
     }
 

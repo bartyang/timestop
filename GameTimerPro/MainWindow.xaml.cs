@@ -26,6 +26,36 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         Loaded += MainWindow_Loaded;
+        StateChanged += MainWindow_StateChanged;
+    }
+
+    /// <summary>
+    /// 윈도우 상태 변경 시 처리 (최소화 시 트레이로 이동)
+    /// </summary>
+    private void MainWindow_StateChanged(object? sender, EventArgs e)
+    {
+        if (ViewModel == null) return;
+
+        // MinimizeToTray 설정이 true이고, 최소화되었을 때 트레이로 숨김
+        if (ViewModel.Settings.MinimizeToTray && WindowState == WindowState.Minimized)
+        {
+            Hide();
+
+            // 트레이로 최소화되었다는 알림
+            if (System.Windows.Application.Current is App app)
+            {
+                var notifyIcon = app.GetNotifyIcon();
+                if (notifyIcon != null)
+                {
+                    notifyIcon.ShowBalloonTip(
+                        2000,
+                        "PC Timer",
+                        "트레이로 최소화되었습니다. 더블클릭하여 다시 열 수 있습니다.",
+                        System.Windows.Forms.ToolTipIcon.Info
+                    );
+                }
+            }
+        }
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
@@ -71,6 +101,22 @@ public partial class MainWindow : Window
                 // 남은 시간 00:00:00으로 초기화
                 ViewModel.StopTimerFromExternal();
             }
+
+            // 윈도우가 숨겨져 있다면 다시 표시
+            if (!this.IsVisible)
+            {
+                this.Show();
+            }
+
+            // 윈도우를 정상 상태로 복원
+            if (this.WindowState == WindowState.Minimized)
+            {
+                this.WindowState = WindowState.Normal;
+            }
+
+            // 윈도우를 활성화하여 포커스
+            this.Activate();
+            this.Focus();
         });
     }
 

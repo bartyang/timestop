@@ -13,10 +13,12 @@ public class TimerManager : IDisposable
 
     public event EventHandler<TimeSpan>? TimeUpdated;
     public event EventHandler<int>? MinutesRemainingAlert; // 10분, 사용자 정의 분 전
+    public event EventHandler? FinalAlert; // 30초 전 최종 경고
     public event EventHandler? TimeExpired;
 
     private bool _alert10MinShown;
     private bool _alertCustomMinShown;
+    private bool _alertFinalShown;
 
     public TimeSpan RemainingTime => _remainingTime;
     public bool IsRunning => _mainTimer?.Enabled ?? false;
@@ -29,6 +31,7 @@ public class TimerManager : IDisposable
         _isPaused = false;
         _alert10MinShown = false;
         _alertCustomMinShown = false;
+        _alertFinalShown = false;
         _customAlertMinutes = customAlertMinutes;
 
         _mainTimer = new System.Timers.Timer(1000); // 1초마다
@@ -62,6 +65,13 @@ public class TimerManager : IDisposable
         {
             _alertCustomMinShown = true;
             MinutesRemainingAlert?.Invoke(this, _customAlertMinutes);
+        }
+
+        // 30초 전 최종 경고
+        if (!_alertFinalShown && _remainingTime.TotalSeconds <= 30 && _remainingTime.TotalSeconds > 29)
+        {
+            _alertFinalShown = true;
+            FinalAlert?.Invoke(this, EventArgs.Empty);
         }
     }
 

@@ -6,6 +6,7 @@ using GameTimerPro.Data;
 using GameTimerPro.Models;
 using GameTimerPro.Services;
 using GameTimerPro.ViewModels;
+using GameTimerPro.Helpers;
 
 namespace GameTimerPro;
 
@@ -15,6 +16,7 @@ namespace GameTimerPro;
 public partial class App : System.Windows.Application
 {
     private NotifyIcon? _notifyIcon;
+    private MainWindow? _mainWindow;
 
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
@@ -41,15 +43,44 @@ public partial class App : System.Windows.Application
             }
             else
             {
-                // 기본 시스템 아이콘 사용
-                _notifyIcon.Icon = System.Drawing.SystemIcons.Application;
+                // 기본 동적 아이콘 사용
+                _notifyIcon.Icon = IconHelper.CreateDefaultIcon();
             }
         }
         catch
         {
-            // 아이콘 로드 실패 시 기본 아이콘 사용
-            _notifyIcon.Icon = System.Drawing.SystemIcons.Application;
+            // 아이콘 로드 실패 시 동적 아이콘 사용
+            _notifyIcon.Icon = IconHelper.CreateDefaultIcon();
         }
+
+        // 트레이 아이콘 더블클릭 이벤트 (윈도우 복원)
+        _notifyIcon.DoubleClick += OnTrayIconDoubleClick;
+
+        // 트레이 아이콘 컨텍스트 메뉴 생성
+        var contextMenu = new ContextMenuStrip();
+
+        var showMenuItem = new ToolStripMenuItem("열기");
+        showMenuItem.Click += (s, args) => ShowMainWindow();
+        showMenuItem.Font = new System.Drawing.Font(showMenuItem.Font, System.Drawing.FontStyle.Bold);
+
+        var hideMenuItem = new ToolStripMenuItem("숨기기");
+        hideMenuItem.Click += (s, args) => HideMainWindow();
+
+        var separatorItem = new ToolStripSeparator();
+
+        var exitMenuItem = new ToolStripMenuItem("종료");
+        exitMenuItem.Click += (s, args) =>
+        {
+            _notifyIcon.Visible = false;
+            Shutdown();
+        };
+
+        contextMenu.Items.Add(showMenuItem);
+        contextMenu.Items.Add(hideMenuItem);
+        contextMenu.Items.Add(separatorItem);
+        contextMenu.Items.Add(exitMenuItem);
+
+        _notifyIcon.ContextMenuStrip = contextMenu;
 
         // NotificationManager 생성
         var notificationManager = new NotificationManager(
@@ -59,12 +90,15 @@ public partial class App : System.Windows.Application
         );
 
         // MainWindow 생성 및 ViewModel 설정
-        var mainWindow = new MainWindow();
+        _mainWindow = new MainWindow();
         var viewModel = new MainViewModel(notificationManager);
-        mainWindow.DataContext = viewModel;
+        _mainWindow.DataContext = viewModel;
 
-        MainWindow = mainWindow;
-        mainWindow.Show();
+        // ViewModel에 NotifyIcon 참조 전달 (아이콘 업데이트용)
+        viewModel.SetNotifyIcon(_notifyIcon);
+
+        MainWindow = _mainWindow;
+        _mainWindow.Show();
 
         // 테스트: 프로그램 시작 시 알림 표시 (NotifyIcon이 작동하는지 확인)
         try
@@ -86,7 +120,7 @@ public partial class App : System.Windows.Application
         // 타이머 자동 시작 확인
         if (settings.AutoStartTimer)
         {
-            mainWindow.Loaded += (s, args) =>
+            _mainWindow.Loaded += (s, args) =>
             {
                 // 비밀번호가 설정되어 있을 때만 자동 시작
                 if (!string.IsNullOrEmpty(settings.PasswordHash))
@@ -101,6 +135,46 @@ public partial class App : System.Windows.Application
     {
         _notifyIcon?.Dispose();
         base.OnExit(e);
+    }
+
+    /// <summary>
+    /// 트레이 아이콘 더블클릭 시 윈도우 복원
+    /// </summary>
+    private void OnTrayIconDoubleClick(object? sender, EventArgs e)
+    {
+        ShowMainWindow();
+    }
+
+    /// <summary>
+    /// 메인 윈도우 표시
+    /// </summary>
+    public void ShowMainWindow()
+    {
+        if (_mainWindow != null)
+        {
+            _mainWindow.Show();
+            _mainWindow.WindowState = WindowState.Normal;
+            _mainWindow.Activate();
+        }
+    }
+
+    /// <summary>
+    /// 메인 윈도우 숨기기
+    /// </summary>
+    public void HideMainWindow()
+    {
+        if (_mainWindow != null)
+        {
+            _mainWindow.Hide();
+        }
+    }
+
+    /// <summary>
+    /// NotifyIcon 참조 반환 (외부 클래스에서 아이콘 업데이트용)
+    /// </summary>
+    public NotifyIcon? GetNotifyIcon()
+    {
+        return _notifyIcon;
     }
 }
 

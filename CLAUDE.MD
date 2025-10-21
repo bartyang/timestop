@@ -1026,3 +1026,439 @@ foreach (var screen in Screen.AllScreens)
 
 **개발 시작일**: 2025-10-14
 **예상 완료일**: 2025-12-15 (8주)
+
+---
+
+## 작업 관리 워크플로우
+
+### todo.md 자동 업데이트 규칙
+
+프로젝트의 진행 상황을 체계적으로 관리하기 위해 다음 규칙을 따릅니다:
+
+#### 1. 작업 완료 시
+```
+작업을 완료할 때마다 todo.md 파일을 즉시 업데이트합니다:
+
+1. 완료된 작업을 "진행 중인 작업" 섹션에서 제거
+2. "완료된 작업" 섹션에 체크박스와 함께 추가
+3. "남은 작업"에서 해당 항목 제거 또는 체크 표시
+4. "마지막 업데이트" 날짜 갱신
+5. "작업 히스토리" 섹션에 날짜와 함께 주요 완료 내역 기록
+```
+
+#### 2. 새 작업 시작 시
+```
+1. "진행 중인 작업" 섹션에 작업 추가
+2. "마지막 업데이트" 날짜 갱신
+```
+
+#### 3. 버그/이슈 발견 시
+```
+1. "알려진 문제" 섹션에 우선순위와 함께 추가
+2. 우선순위: 높음/중간/낮음으로 분류
+3. 재현 방법 및 임시 해결책이 있다면 함께 기록
+```
+
+#### 4. 주간 리뷰
+```
+매주 금요일:
+1. 완료된 작업 요약
+2. 다음 주 계획 수립
+3. 마일스톤 진행 상황 체크
+4. "작업 히스토리"에 주간 요약 추가
+```
+
+### 자동화 스크립트 (향후 구현)
+```python
+# scripts/update_todo.py
+# Claude Code가 작업 완료 시 자동으로 todo.md를 업데이트하는 스크립트
+# .claude/agents/todo-updater.md 에이전트와 연동
+```
+
+---
+
+## 문서화 규칙
+
+### Markdown 파일 네이밍 컨벤션
+
+프로젝트의 모든 문서화 파일은 일관된 네이밍 규칙을 따릅니다:
+
+#### 1. 일반 문서 (타임스탬프 없음)
+```
+- CLAUDE.md (프로젝트 가이드 - 항상 최신 상태 유지)
+- README.md (프로젝트 소개)
+- todo.md (작업 진행 현황 - 지속적 업데이트)
+- 개발명세서.md (기획 문서)
+```
+
+#### 2. 타임스탬프 포함 문서
+```
+특정 시점의 스냅샷이나 버전별 문서:
+
+형식: [문서명]_YYYY-MM-DD.md
+예시:
+- 릴리스노트_2025-10-21.md
+- 테스트리포트_2025-10-21.md
+- 버그리포트_2025-10-21.md
+- 회의록_2025-10-21.md
+- 성능분석_2025-10-21.md
+```
+
+#### 3. 버전별 문서
+```
+형식: [문서명]_v[버전].md
+예시:
+- API문서_v1.0.md
+- 사용자매뉴얼_v1.0.md
+- 아키텍처설계_v2.0.md
+```
+
+#### 4. 백업/아카이브 문서
+```
+주요 문서 수정 전 백업:
+
+형식: archive/[문서명]_YYYY-MM-DD_백업.md
+예시:
+- archive/CLAUDE_2025-10-14_백업.md
+- archive/todo_2025-10-20_백업.md
+```
+
+### 문서 생성 시 자동 타임스탬프 규칙
+
+```markdown
+# 모든 .md 파일 상단에 메타데이터 포함
+
+예시:
+---
+작성일: 2025-10-21
+마지막 수정: 2025-10-21
+작성자: Claude Code
+버전: 1.0
+---
+
+# 문서 제목
+...
+```
+
+### 문서 디렉토리 구조
+```
+timestop/
+├── CLAUDE.md                    # 메인 개발 가이드
+├── README.md                    # 프로젝트 소개
+├── todo.md                      # 작업 현황
+├── 개발명세서.md                # 기획 문서
+│
+├── docs/                        # 문서 디렉토리
+│   ├── 사용자매뉴얼_v1.0.md
+│   ├── API문서_v1.0.md
+│   ├── 아키텍처설계.md
+│   │
+│   ├── reports/                 # 리포트 (타임스탬프 필수)
+│   │   ├── 테스트리포트_2025-10-21.md
+│   │   ├── 성능분석_2025-10-21.md
+│   │   └── 버그리포트_2025-10-21.md
+│   │
+│   ├── releases/                # 릴리스 노트
+│   │   ├── v1.0.0_2025-11-15.md
+│   │   └── v1.1.0_2025-12-01.md
+│   │
+│   └── archive/                 # 아카이브
+│       ├── CLAUDE_2025-10-14_백업.md
+│       └── todo_2025-10-20_백업.md
+│
+└── .claude/
+    └── agents/                  # Claude Code 에이전트
+```
+
+---
+
+## .claude/agents 활용 가이드
+
+### Agent 시스템 개요
+
+`.claude/agents` 디렉토리는 반복적인 작업을 자동화하고 일관성 있는 코드/문서 생성을 돕는
+커스텀 에이전트들을 저장하는 공간입니다.
+
+### 에이전트 디렉토리 구조
+
+```
+.claude/
+├── agents/
+│   ├── code-generator/          # 코드 생성 에이전트
+│   │   ├── mvvm-viewmodel.md
+│   │   ├── wpf-window.md
+│   │   └── service-class.md
+│   │
+│   ├── documentation/           # 문서화 에이전트
+│   │   ├── api-doc.md
+│   │   ├── release-notes.md
+│   │   └── user-manual.md
+│   │
+│   ├── testing/                 # 테스트 에이전트
+│   │   ├── unit-test.md
+│   │   ├── integration-test.md
+│   │   └── ui-test.md
+│   │
+│   ├── refactoring/             # 리팩토링 에이전트
+│   │   ├── code-cleanup.md
+│   │   ├── performance-optimizer.md
+│   │   └── security-check.md
+│   │
+│   └── project-management/      # 프로젝트 관리 에이전트
+│       ├── todo-updater.md
+│       ├── changelog-generator.md
+│       └── dependency-checker.md
+│
+└── settings.local.json          # 로컬 설정
+```
+
+### 에이전트 사용 방법
+
+#### 1. 코드 생성 에이전트 활용
+```
+상황: 새로운 WPF Window + ViewModel을 생성해야 할 때
+
+Claude Code에게 요청:
+"@.claude/agents/code-generator/wpf-window.md를 사용하여
+UsageStatisticsWindow를 생성해줘"
+
+에이전트가 자동으로:
+1. XAML 파일 생성 (일관된 스타일 적용)
+2. Code-behind 생성
+3. ViewModel 생성 (MVVM 패턴 준수)
+4. 필요한 using 문 자동 추가
+5. CLAUDE.md 체크리스트 업데이트
+6. todo.md에 완료 항목 추가
+```
+
+#### 2. 문서화 에이전트 활용
+```
+상황: 릴리스 노트를 작성해야 할 때
+
+Claude Code에게 요청:
+"@.claude/agents/documentation/release-notes.md를 사용하여
+v1.0.0 릴리스 노트를 생성해줘"
+
+에이전트가 자동으로:
+1. Git 커밋 로그 분석
+2. todo.md의 완료 항목 참조
+3. 알려진 문제 섹션 포함
+4. 표준 포맷으로 릴리스 노트 생성
+5. docs/releases/ 디렉토리에 타임스탬프와 함께 저장
+```
+
+#### 3. 테스트 에이전트 활용
+```
+상황: 새로운 Service 클래스에 대한 단위 테스트 필요
+
+Claude Code에게 요청:
+"@.claude/agents/testing/unit-test.md를 사용하여
+TimerManager 클래스의 테스트를 생성해줘"
+
+에이전트가 자동으로:
+1. xUnit 테스트 클래스 생성
+2. 모든 public 메서드에 대한 테스트 작성
+3. Moq를 사용한 의존성 모킹
+4. Arrange-Act-Assert 패턴 적용
+5. 테스트 커버리지 주석 추가
+```
+
+#### 4. 프로젝트 관리 에이전트 활용
+```
+상황: 주간 작업 완료 후 todo.md 업데이트 필요
+
+Claude Code에게 요청:
+"@.claude/agents/project-management/todo-updater.md를 실행하여
+이번 주 완료 작업을 정리해줘"
+
+에이전트가 자동으로:
+1. Git 커밋 분석
+2. 완료된 기능 파악
+3. todo.md 업데이트
+4. 작업 히스토리에 주간 요약 추가
+5. 다음 주 우선순위 제안
+```
+
+### 에이전트 작성 가이드
+
+각 에이전트는 Markdown 형식으로 작성되며, 다음 구조를 따릅니다:
+
+```markdown
+# 에이전트명
+
+## 목적
+이 에이전트가 수행하는 작업에 대한 설명
+
+## 입력 매개변수
+- param1: 설명
+- param2: 설명
+
+## 실행 단계
+1. 첫 번째 단계
+2. 두 번째 단계
+...
+
+## 출력 형식
+생성될 파일/결과물에 대한 설명
+
+## 예시
+실제 사용 예시
+
+## 의존성
+필요한 도구/라이브러리
+
+## 주의사항
+특별히 주의해야 할 사항
+```
+
+### 권장 에이전트 활용 시나리오
+
+#### 개발 단계별 에이전트 활용
+
+**1. 설계 단계**
+- `@.claude/agents/documentation/architecture-design.md`
+- 아키텍처 다이어그램 생성
+- 클래스 다이어그램 생성
+
+**2. 구현 단계**
+- `@.claude/agents/code-generator/mvvm-viewmodel.md`
+- `@.claude/agents/code-generator/service-class.md`
+- 일관된 코드 스타일 적용
+
+**3. 테스트 단계**
+- `@.claude/agents/testing/unit-test.md`
+- `@.claude/agents/testing/integration-test.md`
+- 테스트 커버리지 보고서 생성
+
+**4. 리팩토링 단계**
+- `@.claude/agents/refactoring/code-cleanup.md`
+- `@.claude/agents/refactoring/performance-optimizer.md`
+- 코드 품질 향상
+
+**5. 배포 단계**
+- `@.claude/agents/documentation/release-notes.md`
+- `@.claude/agents/project-management/changelog-generator.md`
+- 배포 체크리스트 자동 생성
+
+### 에이전트 개발 우선순위
+
+#### 즉시 구현해야 할 에이전트
+1. **todo-updater.md** - todo.md 자동 업데이트
+2. **wpf-window.md** - WPF Window 템플릿 생성
+3. **unit-test.md** - 단위 테스트 자동 생성
+
+#### 중기적으로 구현할 에이전트
+4. **release-notes.md** - 릴리스 노트 생성
+5. **code-cleanup.md** - 코드 정리 자동화
+6. **dependency-checker.md** - NuGet 패키지 업데이트 체크
+
+#### 장기적으로 구현할 에이전트
+7. **performance-profiler.md** - 성능 분석 자동화
+8. **security-scanner.md** - 보안 취약점 검사
+9. **i18n-generator.md** - 다국어 리소스 생성
+
+---
+
+## Claude Code 작업 시 체크리스트
+
+### 모든 작업 시작 전
+```
+1. [ ] todo.md에서 현재 우선순위 확인
+2. [ ] 관련 에이전트가 있는지 .claude/agents/ 확인
+3. [ ] 작업 내용을 "진행 중인 작업"에 추가
+```
+
+### 코드 작성 시
+```
+1. [ ] CLAUDE.md의 코딩 스타일 가이드 준수
+2. [ ] 적절한 에이전트 활용 (.claude/agents/)
+3. [ ] 주석 및 XML 문서화 주석 작성
+4. [ ] 에러 처리 및 로깅 추가
+```
+
+### 작업 완료 시
+```
+1. [ ] 빌드 및 테스트 실행
+2. [ ] todo.md 업데이트 (완료 항목 이동)
+3. [ ] CLAUDE.md 체크리스트 업데이트 (해당되는 경우)
+4. [ ] Git 커밋 (의미 있는 커밋 메시지)
+5. [ ] 작업 히스토리에 주요 변경사항 기록
+```
+
+### 문서 작성 시
+```
+1. [ ] 파일명 네이밍 컨벤션 준수
+2. [ ] 타임스탬프 필요 여부 확인
+3. [ ] 메타데이터 헤더 추가
+4. [ ] 적절한 디렉토리에 저장 (docs/ 등)
+```
+
+### 주간 리뷰 시
+```
+1. [ ] todo.md 주간 요약 작성
+2. [ ] 완료/미완료 작업 분석
+3. [ ] 다음 주 우선순위 설정
+4. [ ] 알려진 문제 재검토
+5. [ ] 마일스톤 진행 상황 체크
+```
+
+---
+
+## 버전 관리 전략
+
+### Git 커밋 메시지 규칙
+
+```
+형식: [타입] 간단한 설명
+
+타입:
+- feat: 새로운 기능
+- fix: 버그 수정
+- docs: 문서 수정
+- style: 코드 포맷팅
+- refactor: 코드 리팩토링
+- test: 테스트 추가/수정
+- chore: 빌드 작업, 패키지 관리
+
+예시:
+[feat] TimerManager에 일시정지 기능 추가
+[fix] LockScreen에서 다중 모니터 버그 수정
+[docs] todo.md 업데이트 - Phase 1 완료 항목 추가
+[refactor] PasswordManager 성능 개선
+```
+
+### 브랜치 전략
+
+```
+main (master)
+├── develop               # 개발 메인 브랜치
+│   ├── feature/timer    # 기능별 브랜치
+│   ├── feature/lock
+│   ├── feature/tray
+│   └── bugfix/hook-issue
+└── release/v1.0         # 릴리스 브랜치
+```
+
+---
+
+## 개발 환경 설정
+
+### 필수 VS Code 확장
+```
+- C# Dev Kit
+- .NET Install Tool
+- WPF Designer
+- GitLens
+- Markdown All in One
+- Error Lens
+```
+
+### 권장 설정 (.vscode/settings.json)
+```json
+{
+  "editor.formatOnSave": true,
+  "csharp.format.enable": true,
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000
+}
+```

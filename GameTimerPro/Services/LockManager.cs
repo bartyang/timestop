@@ -32,6 +32,21 @@ public class LockManager : IDisposable
         _passwordHash = passwordHash;
         _customMessage = customMessage;
 
+        // 비밀번호 확인
+        if (string.IsNullOrEmpty(_passwordHash))
+        {
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            {
+                System.Windows.MessageBox.Show(
+                    "비밀번호가 설정되지 않아 잠금 기능을 사용할 수 없습니다.\n설정에서 비밀번호를 먼저 설정해주세요.",
+                    "잠금 실패",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning
+                );
+            });
+            return;
+        }
+
         try
         {
             // 키보드/마우스 훅 설치
@@ -41,17 +56,31 @@ public class LockManager : IDisposable
             _mouseHook = new MouseHook();
             _mouseHook.Install();
 
+            _isLocked = true;
+
             // 모든 화면에 잠금 창 생성
             CreateLockWindows();
 
-            _isLocked = true;
             Locked?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
             // 오류 발생 시 정리
-            UnlockScreen();
-            throw new InvalidOperationException($"Failed to lock screen: {ex.Message}", ex);
+            _isLocked = false;
+            _keyboardHook?.Uninstall();
+            _keyboardHook?.Dispose();
+            _mouseHook?.Uninstall();
+            _mouseHook?.Dispose();
+
+            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            {
+                System.Windows.MessageBox.Show(
+                    $"화면 잠금 중 오류가 발생했습니다:\n{ex.Message}",
+                    "오류",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error
+                );
+            });
         }
     }
 
@@ -90,19 +119,8 @@ public class LockManager : IDisposable
     {
         System.Windows.Application.Current.Dispatcher.Invoke(() =>
         {
-            // 주 모니터에만 LockScreen 표시
-            if (string.IsNullOrEmpty(_passwordHash))
-            {
-                System.Windows.MessageBox.Show(
-                    "비밀번호가 설정되지 않아 잠금 기능을 사용할 수 없습니다.",
-                    "경고",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Warning
-                );
-                return;
-            }
-
-            var lockScreen = new LockScreen(_passwordHash, _customMessage);
+            // 주 모니터에 LockScreen 표시 (_passwordHash는 null이 아님을 보장)
+            var lockScreen = new LockScreen(_passwordHash!, _customMessage);
 
             // 잠금 해제 성공 이벤트
             lockScreen.UnlockSuccessful += (s, e) =>
