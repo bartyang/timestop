@@ -1,0 +1,194 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include <commctrl.h>
+#include "../src/resource.h"
+#include "../src/branding.h"
+
+LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
+
+IDI_APP ICON "app.ico"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION GT_VERSION_NUM
+ PRODUCTVERSION GT_VERSION_NUM
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "041204b0"
+        BEGIN
+            VALUE "CompanyName", GT_PUBLISHER_A
+            VALUE "FileDescription", GT_FILE_DESC_A
+            VALUE "FileVersion", GT_VERSION_A
+            VALUE "InternalName", "GameTimer.exe"
+            VALUE "OriginalFilename", "GameTimer.exe"
+            VALUE "ProductName", GT_PRODUCT_NAME_A
+            VALUE "ProductVersion", GT_VERSION_A
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x412, 1200
+    END
+END
+
+// ───────── 부모 인증 ─────────
+IDD_AUTH DIALOGEX 0, 0, 240, 112
+STYLE DS_MODALFRAME | DS_CENTER | DS_SETFOREGROUND | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOPMOST
+CAPTION "부모 인증"
+FONT 9, "Malgun Gothic", 400, 0, 0x81
+BEGIN
+    LTEXT           "설정을 바꾸려면 부모 암호를 입력하세요.", IDC_INFO, 10, 10, 220, 18
+    EDITTEXT        IDC_PASSWORD, 10, 32, 220, 14, ES_PASSWORD | ES_AUTOHSCROLL
+    LTEXT           "", IDC_ERROR, 10, 50, 220, 26
+    PUSHBUTTON      "암호를 잊으셨나요?", IDC_FORGOT, 10, 88, 80, 16
+    DEFPUSHBUTTON   "확인", IDOK, 124, 88, 50, 16
+    PUSHBUTTON      "취소", IDCANCEL, 180, 88, 50, 16
+END
+
+// ───────── 암호 복구 ─────────
+IDD_RECOVERY DIALOGEX 0, 0, 260, 170
+STYLE DS_MODALFRAME | DS_CENTER | DS_SETFOREGROUND | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOPMOST
+CAPTION "부모 암호 복구"
+FONT 9, "Malgun Gothic", 400, 0, 0x81
+BEGIN
+    AUTORADIOBUTTON "복구 코드 (최초 설정 때 받은 20자리 코드)", IDC_RB_CODE, 10, 10, 240, 12, WS_GROUP
+    EDITTEXT        IDC_CODE, 22, 24, 228, 14, ES_UPPERCASE | ES_AUTOHSCROLL
+    AUTORADIOBUTTON "이 PC의 Windows 관리자 계정으로 인증", IDC_RB_ADMIN, 10, 48, 240, 12
+    LTEXT           "계정 이름", -1, 22, 64, 50, 10
+    EDITTEXT        IDC_ADMIN_USER, 80, 62, 170, 14, ES_AUTOHSCROLL
+    LTEXT           "계정 암호", -1, 22, 82, 50, 10
+    EDITTEXT        IDC_ADMIN_PW, 80, 80, 170, 14, ES_PASSWORD | ES_AUTOHSCROLL
+    LTEXT           "", IDC_ERROR, 10, 100, 240, 36
+    DEFPUSHBUTTON   "확인", IDOK, 144, 146, 50, 16
+    PUSHBUTTON      "취소", IDCANCEL, 200, 146, 50, 16
+END
+
+// ───────── 새 암호 ─────────
+IDD_NEWPW DIALOGEX 0, 0, 240, 128
+STYLE DS_MODALFRAME | DS_CENTER | DS_SETFOREGROUND | WS_POPUP | WS_CAPTION | WS_SYSMENU
+EXSTYLE WS_EX_TOPMOST
+CAPTION "부모 암호 설정"
+FONT 9, "Malgun Gothic", 400, 0, 0x81
+BEGIN
+    LTEXT           "새 부모 암호를 입력하세요. (4자 이상)", IDC_INFO, 10, 10, 220, 20
+    LTEXT           "새 암호", -1, 10, 36, 50, 10
+    EDITTEXT        IDC_PW1, 66, 34, 164, 14, ES_PASSWORD | ES_AUTOHSCROLL
+    LTEXT           "암호 확인", -1, 10, 56, 50, 10
+    EDITTEXT        IDC_PW2, 66, 54, 164, 14, ES_PASSWORD | ES_AUTOHSCROLL
+    LTEXT           "", IDC_ERROR, 10, 74, 220, 24
+    DEFPUSHBUTTON   "확인", IDOK, 124, 104, 50, 16
+    PUSHBUTTON      "취소", IDCANCEL, 180, 104, 50, 16
+END
+
+// ───────── 복구 코드 표시 ─────────
+IDD_SHOWCODE DIALOGEX 0, 0, 270, 150
+STYLE DS_MODALFRAME | DS_CENTER | DS_SETFOREGROUND | WS_POPUP | WS_CAPTION
+EXSTYLE WS_EX_TOPMOST
+CAPTION "복구 코드 - 반드시 기록해 두세요"
+FONT 9, "Malgun Gothic", 400, 0, 0x81
+BEGIN
+    LTEXT           "부모 암호를 잊었을 때 이 코드로 암호를 다시 정할 수 있습니다.\n이 화면을 닫으면 다시 볼 수 없습니다. 종이에 적어 자녀가 볼 수 없는 곳에 보관하세요.", IDC_INFO, 10, 10, 250, 30
+    EDITTEXT        IDC_CODE_TEXT, 10, 46, 250, 22, ES_READONLY | ES_CENTER
+    PUSHBUTTON      "클립보드에 복사", IDC_COPY, 10, 74, 80, 16
+    AUTOCHECKBOX    "복구 코드를 안전한 곳에 기록했습니다.", IDC_SAVED_CHECK, 10, 102, 250, 12
+    DEFPUSHBUTTON   "확인", IDOK, 210, 126, 50, 16, WS_DISABLED
+END
+
+// ───────── 자녀 계정 추가 ─────────
+IDD_ADDUSER DIALOGEX 0, 0, 250, 110
+STYLE DS_MODALFRAME | DS_CENTER | DS_SETFOREGROUND | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "제어할 자녀 계정 추가"
+FONT 9, "Malgun Gothic", 400, 0, 0x81
+BEGIN
+    LTEXT           "사용 시간을 제한할 Windows 계정을 선택하세요.", -1, 10, 10, 230, 10
+    COMBOBOX        IDC_ACCOUNT_COMBO, 10, 26, 230, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "자녀 계정은 반드시 '표준 사용자'여야 합니다.\n관리자 계정은 제어를 해제할 수 있어 권장하지 않습니다.", IDC_INFO, 10, 46, 230, 30
+    DEFPUSHBUTTON   "추가", IDOK, 134, 86, 50, 16
+    PUSHBUTTON      "취소", IDCANCEL, 190, 86, 50, 16
+END
+
+// ───────── 모바일 연동 ─────────
+IDD_MOBILE DIALOGEX 0, 0, 300, 236
+STYLE DS_MODALFRAME | DS_CENTER | DS_SETFOREGROUND | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "모바일 연동 (OTP 인증 앱)"
+FONT 9, "Malgun Gothic", 400, 0, 0x81
+BEGIN
+    LTEXT           "", IDC_INFO, 10, 8, 280, 42
+    CONTROL         "", IDC_QR, "Static", SS_OWNERDRAW, 10, 54, 120, 120
+    LTEXT           "QR을 찍을 수 없으면 아래 키를 직접 입력하세요\n(시간 기준, 6자리, 30초):", -1, 140, 56, 150, 26
+    EDITTEXT        IDC_SECRET, 140, 84, 150, 28, ES_READONLY | ES_MULTILINE
+    LTEXT           "앱에 표시된 6자리 코드:", -1, 140, 122, 150, 10
+    EDITTEXT        IDC_OTP_CODE, 140, 134, 80, 14, ES_NUMBER | ES_AUTOHSCROLL
+    PUSHBUTTON      "연동 완료", IDC_CONFIRM, 226, 133, 64, 16
+    LTEXT           "", IDC_ERROR, 140, 154, 150, 24
+    LTEXT           "", IDC_MOBILE_STATE, 10, 186, 280, 20
+    PUSHBUTTON      "연동 해제", IDC_TOTP_OFF, 10, 212, 64, 16
+    PUSHBUTTON      "닫기", IDCANCEL, 240, 212, 50, 16
+END
+
+// ───────── 설정 ─────────
+IDD_SETTINGS DIALOGEX 0, 0, 430, 330
+STYLE DS_MODALFRAME | DS_CENTER | DS_SETFOREGROUND | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "GameTimer Pro - 부모 설정"
+FONT 9, "Malgun Gothic", 400, 0, 0x81
+BEGIN
+    LTEXT           "자녀 계정", -1, 10, 12, 40, 10
+    COMBOBOX        IDC_USER_COMBO, 52, 10, 150, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "계정 추가...", IDC_ADD_USER, 208, 9, 56, 15
+    PUSHBUTTON      "제어 대상에서 제외", IDC_DEL_USER, 268, 9, 78, 15
+
+    GROUPBOX        "사용 시간 설정", IDC_POLICY_GROUP, 6, 30, 250, 200
+    AUTOCHECKBOX    "이 계정의 사용시간 제어 사용", IDC_ENABLED, 14, 44, 200, 12
+    LTEXT           "평일(월~금) 하루", -1, 14, 62, 70, 10
+    EDITTEXT        IDC_WEEKDAY, 88, 60, 36, 14, ES_NUMBER
+    LTEXT           "분", -1, 128, 62, 12, 10
+    LTEXT           "주말(토·일) 하루", -1, 14, 80, 70, 10
+    EDITTEXT        IDC_WEEKEND, 88, 78, 36, 14, ES_NUMBER
+    LTEXT           "분   (0 = 제한 없음)", -1, 128, 80, 120, 10
+    AUTOCHECKBOX    "사용 가능 시간대", IDC_USE_WINDOW, 14, 98, 76, 12
+    CONTROL         "", IDC_START, DATETIMEPICK_CLASS, DTS_TIMEFORMAT | DTS_UPDOWN | WS_TABSTOP, 92, 97, 52, 14
+    LTEXT           "~", -1, 148, 99, 8, 10
+    CONTROL         "", IDC_END, DATETIMEPICK_CLASS, DTS_TIMEFORMAT | DTS_UPDOWN | WS_TABSTOP, 158, 97, 52, 14
+    LTEXT           "(마감)", -1, 214, 99, 30, 10
+    LTEXT           "마감 전 알림(분)", -1, 14, 118, 70, 10
+    EDITTEXT        IDC_WARNINGS, 88, 116, 80, 14, ES_AUTOHSCROLL
+    LTEXT           "예: 10,5,1", -1, 172, 118, 70, 10
+    LTEXT           "잠금 화면 메시지", -1, 14, 136, 80, 10
+    EDITTEXT        IDC_LOCKMSG, 14, 148, 234, 50, ES_MULTILINE | ES_WANTRETURN | ES_AUTOVSCROLL | WS_VSCROLL
+    DEFPUSHBUTTON   "적용", IDC_APPLY, 188, 208, 60, 16
+
+    GROUPBOX        "오늘 현황", -1, 262, 30, 162, 200
+    LTEXT           "", IDC_TODAY, 270, 44, 148, 34
+    LISTBOX         IDC_HISTORY, 270, 80, 148, 64, LBS_NOINTEGRALHEIGHT | WS_VSCROLL | LBS_NOSEL
+    PUSHBUTTON      "오늘 사용량 초기화", IDC_RESET_TODAY, 270, 148, 148, 15
+    EDITTEXT        IDC_EXT_MIN, 270, 168, 30, 14, ES_NUMBER
+    LTEXT           "분", -1, 303, 170, 10, 10
+    PUSHBUTTON      "시간 연장", IDC_EXTEND, 316, 167, 50, 15
+    PUSHBUTTON      "연장 취소", IDC_CANCEL_EXT, 370, 167, 48, 15
+    PUSHBUTTON      "오늘 제한 해제", IDC_UNLIMITED, 270, 188, 72, 15
+    PUSHBUTTON      "지금 잠금", IDC_LOCKNOW, 346, 188, 72, 15
+
+    GROUPBOX        "보안 및 복구", -1, 6, 234, 418, 70
+    LTEXT           "암호 오류 허용: 5회. 초과 시", -1, 14, 250, 104, 10
+    COMBOBOX        IDC_FAIL_ACTION, 120, 248, 70, 60, CBS_DROPDOWNLIST | WS_TABSTOP
+    AUTOCHECKBOX    "자녀 계정 작업 관리자 차단", IDC_BLOCK_TASKMGR, 200, 249, 120, 12
+    LTEXT           "OTP 1회 연장", -1, 326, 250, 50, 10
+    EDITTEXT        IDC_OTP_EXT, 378, 248, 26, 14, ES_NUMBER
+    LTEXT           "분", -1, 408, 250, 10, 10
+    PUSHBUTTON      "부모 암호 변경", IDC_CHANGE_PW, 14, 268, 70, 15
+    PUSHBUTTON      "복구 코드 재발급", IDC_NEW_RECOVERY, 88, 268, 76, 15
+    PUSHBUTTON      "모바일 연동...", IDC_MOBILE, 168, 268, 64, 15
+    LTEXT           "", IDC_MOBILE_STATE, 238, 271, 180, 10
+    LTEXT           "보안 설정(오류 시 동작, 작업 관리자, OTP 연장)은 [적용]을 누르면 함께 저장됩니다.", -1, 14, 288, 400, 10
+
+    PUSHBUTTON      "닫기", IDCANCEL, 370, 310, 54, 16
+END

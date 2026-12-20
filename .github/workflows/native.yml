@@ -1,0 +1,89 @@
+name: Native (Win32 C++)
+
+on:
+  push:
+    paths: [ 'native/**', '.github/workflows/native.yml' ]
+  pull_request:
+    paths: [ 'native/**', '.github/workflows/native.yml' ]
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    name: 핵심 로직 테스트 (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C native test
+
+  mingw:
+    name: MinGW 빌드 + 암호/OTP 테스트 (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: >-
+            mingw-w64-x86_64-gcc
+            make
+      - name: Build
+        run: make -C native CROSS=
+      - name: Crypto tests
+        run: |
+          make -C native CROSS= test-win
+          ./native/build/test_crypto.exe
+      - name: Size
+        run: ls -l native/build/GameTimer.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GameTimer-mingw
+          path: native/build/GameTimer.exe
+
+  msvc:
+    name: MSVC 빌드 (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Build
+        shell: cmd
+        working-directory: native
+        run: build_vs.bat
+
+  installer:
+    name: 설치 프로그램 (Inno Setup)
+    needs: mingw
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: GameTimer-mingw
+          path: native/build
+      - name: 버전 정보 확인 (branding.h → exe)
+        shell: pwsh
+        run: |
+          $h = Get-Content native/src/branding.h -Encoding utf8 -Raw
+          $name = [regex]::Match($h, '#define GT_PRODUCT_NAME_A\s+"([^"]*)"').Groups[1].Value
+          $ver  = [regex]::Match($h, '#define GT_VERSION_A\s+"([^"]*)"').Groups[1].Value
+          $vi = (Get-Item native/build/GameTimer.exe).VersionInfo
+          $vi | Format-List ProductName, ProductVersion, FileVersion, FileDescription, CompanyName
+          if ($vi.ProductName -ne $name -or $vi.ProductVersion -ne $ver) {
+            Write-Error "exe 버전 정보($($vi.ProductName) $($vi.ProductVersion))가 branding.h($name $ver)와 다릅니다."
+          }
+      - name: Inno Setup 설치
+        shell: pwsh
+        run: choco upgrade innosetup -y --no-progress
+      - name: Build installer
+        shell: cmd
+        working-directory: native
+        run: build_setup.bat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GameTimerPro-Setup
+          path: native/build/GameTimerPro-Setup-*.exe
