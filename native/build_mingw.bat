@@ -9,7 +9,7 @@ if %errorlevel% neq 0 (
 if not exist build mkdir build
 windres -c 65001 res/app.rc -O coff -o build/app_res.o || exit /b 1
 gcc -std=c99 -Os -c third_party/qrcodegen/qrcodegen.c -o build/qrcodegen.o || exit /b 1
-g++ -std=c++17 -Os -Wall -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=0 ^
+g++ -std=c++17 -Os -Wall -DUNICODE -D_UNICODE -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=0 -DNOMINMAX ^
     -fno-exceptions -fno-rtti -ffunction-sections -fdata-sections ^
     -o build/GameTimer.exe src/main.cpp src/service.cpp src/agent.cpp src/ui.cpp src/ipc.cpp src/winutil.cpp ^
     src/crypto.cpp src/policy.cpp src/serialize.cpp build/qrcodegen.o build/app_res.o ^

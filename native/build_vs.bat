@@ -8,7 +8,7 @@ if %errorlevel% neq 0 (
 )
 if not exist build mkdir build
 rc /nologo /c 65001 /fo build\app.res res\app.rc || exit /b 1
-cl /nologo /utf-8 /O1 /GL /EHsc /MT /W3 /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS /DWINVER=0x0A00 /D_WIN32_WINNT=0x0A00 ^
+cl /nologo /utf-8 /std:c++17 /O1 /GL /EHsc /MT /W3 /DNOMINMAX /DUNICODE /D_UNICODE /D_CRT_SECURE_NO_WARNINGS /DWINVER=0x0A00 /D_WIN32_WINNT=0x0A00 ^
    /Fobuild\ /Fe:build\GameTimer.exe ^
    src\main.cpp src\service.cpp src\agent.cpp src\ui.cpp src\ipc.cpp src\winutil.cpp src\crypto.cpp src\policy.cpp src\serialize.cpp ^
    third_party\qrcodegen\qrcodegen.c build\app.res ^

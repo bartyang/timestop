@@ -10,7 +10,7 @@ CC       = $(CROSS)gcc
 WINDRES  = $(CROSS)windres
 
 CXXFLAGS = -std=c++17 -O2 -Os -Wall -Wno-missing-field-initializers -DUNICODE -D_UNICODE \
-           -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=0 -ffunction-sections -fdata-sections -fno-exceptions -fno-rtti
+           -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 -D__USE_MINGW_ANSI_STDIO=0 -DNOMINMAX -ffunction-sections -fdata-sections -fno-exceptions -fno-rtti
 CFLAGS   = -std=c99 -Os -ffunction-sections -fdata-sections
 LDFLAGS  = -municode -mwindows -static -s -Wl,--gc-sections
 LIBS     = -lcomctl32 -lshell32 -lole32 -luuid -ladvapi32 -lbcrypt -lnetapi32 -lwtsapi32 -luserenv -lgdi32 -luser32
