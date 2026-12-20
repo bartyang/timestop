@@ -21,10 +21,10 @@
 - [x] GitHub Actions: Linux 테스트, MinGW/MSVC 빌드 (`.github/workflows/native.yml`)
 
 ### v2.0 남은 작업
-- [ ] 실제 Windows 10/11 PC(VM)에서 수동 시험: 설치, 잠금, 다중 모니터, 고DPI, 5회 오류 종료(DRYRUN 빌드), 업데이트 설치, 제거
+- [ ] 실제 Windows 10/11 PC(VM)에서 수동 시험: 설치 프로그램으로 설치, 잠금, 다중 모니터, 고DPI, 5회 오류 종료(DRYRUN 빌드), 업데이트 설치, 설정 > 앱에서 제거
 - [x] CI 결과 확인: Linux 테스트 75개, Windows 암호/OTP 31개, MinGW·MSVC 빌드 모두 통과
 - [ ] 모바일 연동 2단계: 텔레그램 봇 알림 + 원격 연장 (설계 5장 B안)
-- [ ] 설치 프로그램(Inno Setup)과 '프로그램 제거' 등록
+- [x] 설치 프로그램(Inno Setup)과 '프로그램 제거' 등록 (`native/installer/`, CI에서 설치 파일 생성) — 실제 PC 설치·제거 시험은 위 수동 시험에 포함
 - [ ] 코드 서명 인증서 준비 (외부 배포 전 필수)
 - [ ] 개인정보 처리 안내문 (모바일 2단계 도입 시)
 - [ ] 주간 사용 통계 화면, 기록 CSV 내보내기

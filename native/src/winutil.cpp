@@ -478,6 +478,43 @@ bool CreateStartMenuShortcut(const std::wstring& exePath) {
 
 void RemoveStartMenuShortcut() { DeleteFileW(ShortcutPath().c_str()); }
 
+static const wchar_t kUninstallRoot[] = L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\";
+
+bool RegisterUninstallEntry(const std::wstring& exePath) {
+    // 64비트 exe이므로 기본(64비트) 레지스트리 보기에 기록된다. HKLM이라 표준 사용자(자녀)는 수정할 수 없다.
+    HKEY key = nullptr;
+    std::wstring path = std::wstring(kUninstallRoot) + GT_UNINSTALL_KEY;
+    if (RegCreateKeyExW(HKEY_LOCAL_MACHINE, path.c_str(), 0, nullptr, 0, KEY_SET_VALUE, nullptr, &key, nullptr) != ERROR_SUCCESS)
+        return false;
+    auto setStr = [&](const wchar_t* name, const std::wstring& v) {
+        return RegSetValueExW(key, name, 0, REG_SZ, (const BYTE*)v.c_str(), (DWORD)((v.size() + 1) * sizeof(wchar_t))) ==
+               ERROR_SUCCESS;
+    };
+    auto setDword = [&](const wchar_t* name, DWORD v) {
+        return RegSetValueExW(key, name, 0, REG_DWORD, (const BYTE*)&v, sizeof(v)) == ERROR_SUCCESS;
+    };
+    std::wstring dir = exePath.substr(0, exePath.find_last_of(L'\\'));
+    bool ok = setStr(L"DisplayName", GT_PRODUCT_NAME) && setStr(L"DisplayVersion", GT_VERSION) &&
+              setStr(L"DisplayIcon", exePath + L",0") && setStr(L"UninstallString", L"\"" + exePath + L"\" /uninstall") &&
+              setStr(L"InstallLocation", dir) && setDword(L"NoModify", 1) && setDword(L"NoRepair", 1);
+    if (*GT_PUBLISHER) setStr(L"Publisher", GT_PUBLISHER);
+    WIN32_FILE_ATTRIBUTE_DATA fa;
+    if (GetFileAttributesExW(exePath.c_str(), GetFileExInfoStandard, &fa))
+        setDword(L"EstimatedSize", (DWORD)((fa.nFileSizeLow + 1023) / 1024));  // KB
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    wchar_t date[16];
+    swprintf(date, 16, L"%04u%02u%02u", st.wYear, st.wMonth, st.wDay);
+    setStr(L"InstallDate", date);
+    RegCloseKey(key);
+    return ok;
+}
+
+void RemoveUninstallEntry() {
+    std::wstring path = std::wstring(kUninstallRoot) + GT_UNINSTALL_KEY;
+    RegDeleteKeyW(HKEY_LOCAL_MACHINE, path.c_str());
+}
+
 std::wstring LastErrorText(DWORD err) {
     wchar_t* msg = nullptr;
     FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, nullptr,

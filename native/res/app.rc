@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <commctrl.h>
 #include "../src/resource.h"
+#include "../src/branding.h"
 
 LANGUAGE LANG_KOREAN, SUBLANG_DEFAULT
 
@@ -10,8 +11,8 @@ IDI_APP ICON "app.ico"
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 2,0,0,0
- PRODUCTVERSION 2,0,0,0
+ FILEVERSION GT_VERSION_NUM
+ PRODUCTVERSION GT_VERSION_NUM
  FILEFLAGSMASK 0x3fL
  FILEFLAGS 0x0L
  FILEOS 0x40004L
@@ -22,12 +23,13 @@ BEGIN
     BEGIN
         BLOCK "041204b0"
         BEGIN
-            VALUE "FileDescription", "GameTimer Pro - 자녀 PC 사용시간 제어"
-            VALUE "FileVersion", "2.0.0.0"
+            VALUE "CompanyName", GT_PUBLISHER_A
+            VALUE "FileDescription", GT_FILE_DESC_A
+            VALUE "FileVersion", GT_VERSION_A
             VALUE "InternalName", "GameTimer.exe"
             VALUE "OriginalFilename", "GameTimer.exe"
-            VALUE "ProductName", "GameTimer Pro"
-            VALUE "ProductVersion", "2.0.0.0"
+            VALUE "ProductName", GT_PRODUCT_NAME_A
+            VALUE "ProductVersion", GT_VERSION_A
         END
     END
     BLOCK "VarFileInfo"

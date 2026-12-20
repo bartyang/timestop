@@ -57,6 +57,9 @@ bool IsServiceInstalled();
 bool StartGuardService();
 bool CreateStartMenuShortcut(const std::wstring& exePath);
 void RemoveStartMenuShortcut();
+// 제어판 '프로그램 제거'(설정 > 앱) 목록 등록. 제거 명령은 "<exe>" /uninstall (부모 암호 필요)
+bool RegisterUninstallEntry(const std::wstring& exePath);
+void RemoveUninstallEntry();
 
 std::wstring LastErrorText(DWORD err = GetLastError());
 
