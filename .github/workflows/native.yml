@@ -1,0 +1,56 @@
+name: Native (Win32 C++)
+
+on:
+  push:
+    paths: [ 'native/**', '.github/workflows/native.yml' ]
+  pull_request:
+    paths: [ 'native/**', '.github/workflows/native.yml' ]
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    name: 핵심 로직 테스트 (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make -C native test
+
+  mingw:
+    name: MinGW 빌드 + 암호/OTP 테스트 (Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: >-
+            mingw-w64-x86_64-gcc
+            make
+      - name: Build
+        run: make -C native CROSS=
+      - name: Crypto tests
+        run: |
+          make -C native CROSS= test-win
+          ./native/build/test_crypto.exe
+      - name: Size
+        run: ls -l native/build/GameTimer.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GameTimer-mingw
+          path: native/build/GameTimer.exe
+
+  msvc:
+    name: MSVC 빌드 (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Build
+        shell: cmd
+        working-directory: native
+        run: build_vs.bat
